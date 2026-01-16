@@ -1,0 +1,511 @@
+<!-- Kode ini diletakkan di: Blogger -> Halaman (Pages) -> Edit HTML -->
+<!-- Penjelasan: UI Utama dengan perbaikan deteksi error Google Account -->
+
+<!-- STYLE CSS (Inline & Unique Scope: .moy-wrapper) -->
+<style>
+  /* Reset dasar khusus di dalam wrapper agar tidak merusak tema blog */
+  .moy-wrapper {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    color: #e0e0e0;
+    background-color: #121212;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    margin: 20px auto;
+    max-width: 800px;
+    line-height: 1.6;
+  }
+  .moy-wrapper * {
+    box-sizing: border-box;
+  }
+
+  /* Header Section */
+  .moy-header {
+    border-bottom: 2px solid #333;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .moy-title {
+    font-size: 1.5rem;
+    color: #bb86fc; /* Warna ungu manga style */
+    margin: 0;
+    font-weight: 700;
+  }
+
+  /* Input & Button Styles */
+  .moy-input {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 1rem;
+    width: 100%;
+    margin-bottom: 15px;
+    text-transform: uppercase; /* Agar token otomatis kapital */
+  }
+  .moy-btn {
+    background-color: #bb86fc;
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .moy-btn:hover {
+    background-color: #9955e8;
+  }
+  .moy-btn-outline {
+    background: transparent;
+    border: 1px solid #cf6679;
+    color: #cf6679;
+  }
+  .moy-btn-outline:hover {
+    background: #cf6679;
+    color: #000;
+  }
+
+  /* Login Panel */
+  .moy-login-box {
+    text-align: center;
+    padding: 40px 20px;
+    background: #1e1e1e;
+    border-radius: 10px;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* History List */
+  .moy-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .moy-item {
+    background: #1e1e1e;
+    margin-bottom: 12px;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #03dac6; /* Aksen hijau */
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    transition: transform 0.2s;
+  }
+  .moy-item:hover {
+    transform: translateX(5px);
+  }
+  .moy-item-content {
+    flex: 1;
+    padding-right: 15px;
+  }
+  .moy-link {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.1rem;
+    display: block;
+    margin-bottom: 5px;
+  }
+  .moy-link:hover {
+    color: #03dac6;
+  }
+  .moy-meta {
+    font-size: 0.85rem;
+    color: #888;
+  }
+  .moy-badge {
+    background: #333;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-right: 8px;
+    color: #bb86fc;
+  }
+
+  /* Delete Button */
+  .moy-del-btn {
+    background: transparent;
+    border: none;
+    color: #cf6679;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0.7;
+    padding: 5px;
+  }
+  .moy-del-btn:hover {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+
+  /* Loader */
+  .moy-loader {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    color: #888;
+  }
+  .moy-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #bb86fc;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 10px;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Helpers */
+  .moy-hidden {
+    display: none !important;
+  }
+</style>
+
+<!-- MAIN APP HTML -->
+<div class="moy-wrapper" id="moyApp">
+  <!-- Loading Indicator -->
+  <div id="moyLoading" class="moy-loader">
+    <div class="moy-spinner"></div>
+    <span id="loadingText">Memproses data...</span>
+  </div>
+
+  <!-- 1. LOGIN SECTION -->
+  <div id="moyLoginPanel" class="moy-login-box">
+    <h2 class="moy-title">Masuk ke Riwayat</h2>
+    <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 20px">
+      Masukkan Token ID kamu (Format: MO-XXXXXX)
+    </p>
+    <input
+      type="text"
+      id="moyTokenInput"
+      class="moy-input"
+      placeholder="Contoh: MO-A1B2C3D4"
+      maxlength="11"
+    />
+    <button onclick="MoyClient.login()" class="moy-btn">Buka Riwayat</button>
+    <p style="font-size: 0.8rem; color: #666; margin-top: 15px">
+      <em
+        >*Jika loading terus, coba gunakan Incognito Mode atau Browser lain.</em
+      >
+    </p>
+  </div>
+
+  <!-- 2. HISTORY SECTION -->
+  <div id="moyHistoryPanel" class="moy-hidden">
+    <div class="moy-header">
+      <div>
+        <h2 class="moy-title">Riwayat Bacaan</h2>
+        <small style="color: #888"
+          >Token: <span id="moyUserToken" style="color: #fff">-</span></small
+        >
+      </div>
+      <button
+        onclick="MoyClient.logout()"
+        class="moy-btn moy-btn-outline"
+        style="font-size: 0.8rem"
+      >
+        Keluar
+      </button>
+    </div>
+
+    <ul id="moyList" class="moy-list">
+      <!-- Data inject via JS -->
+    </ul>
+
+    <div
+      id="moyEmpty"
+      class="moy-hidden"
+      style="text-align: center; padding: 30px; color: #666"
+    >
+      Belum ada riwayat bacaan. Ayo baca manga dulu!
+    </div>
+
+    <!-- Pagination -->
+    <div
+      style="
+        margin-top: 20px;
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      "
+    >
+      <button
+        onclick="MoyClient.prevPage()"
+        id="moyPrevBtn"
+        class="moy-btn"
+        style="padding: 5px 15px; background: #333"
+        disabled
+      >
+        &laquo;
+      </button>
+      <span id="moyPageInfo" style="padding: 5px 10px; color: #888">1</span>
+      <button
+        onclick="MoyClient.nextPage()"
+        id="moyNextBtn"
+        class="moy-btn"
+        style="padding: 5px 15px; background: #333"
+        disabled
+      >
+        &raquo;
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- APP LOGIC -->
+<script>
+  // Namespace unik 'MoyClient' agar tidak bentrok variable
+  const MoyClient = (function () {
+    // === KONFIGURASI ===
+    // GANTI DENGAN URL DEPLOYMENT TERBARU KAMU
+    const API_URL = "https://script.google.com/macros/s/ID_GAS_KAMU/exec";
+
+    // State Management
+    let state = {
+      token: localStorage.getItem("moy_token"),
+      sessionId: localStorage.getItem("moy_session"), // Masih disimpan untuk validasi akses
+      page: 1,
+      isLoading: false,
+    };
+
+    const ui = {
+      loginPanel: document.getElementById("moyLoginPanel"),
+      histPanel: document.getElementById("moyHistoryPanel"),
+      loading: document.getElementById("moyLoading"),
+      loadingText: document.getElementById("loadingText"),
+      list: document.getElementById("moyList"),
+      tokenInput: document.getElementById("moyTokenInput"),
+      displayToken: document.getElementById("moyUserToken"),
+    };
+
+    // --- Helper JSONP (Dengan Timeout & Error Handling) ---
+    function fetchJsonp(params, callback) {
+      const cbName = "moy_cb_" + Math.round(100000 * Math.random());
+      let isDone = false;
+
+      // Timeout Handler (Jika Google nge-hang karena auth)
+      const timeoutId = setTimeout(() => {
+        if (!isDone) {
+          isDone = true;
+          // Bersihkan
+          delete window[cbName];
+          if (document.getElementById(cbName))
+            document.getElementById(cbName).remove();
+
+          alert(
+            "Gagal terhubung ke Server.\n\nTips:\n1. Pastikan koneksi internet lancar.\n2. Coba gunakan 'Mode Incognito' atau Browser lain (Masalah Google Account Conflict)."
+          );
+          setLoading(false);
+        }
+      }, 15000); // 15 detik timeout
+
+      window[cbName] = function (data) {
+        isDone = true;
+        clearTimeout(timeoutId);
+        delete window[cbName];
+        if (document.getElementById(cbName))
+          document.getElementById(cbName).remove();
+        callback(data);
+      };
+
+      const script = document.createElement("script");
+      script.id = cbName;
+      let qs = `?callback=${cbName}`;
+      for (let key in params) {
+        qs += `&${key}=${encodeURIComponent(params[key])}`;
+      }
+      script.src = API_URL + qs;
+
+      // Error Handler (Script gagal load)
+      script.onerror = () => {
+        if (!isDone) {
+          isDone = true;
+          clearTimeout(timeoutId);
+          alert(
+            "Koneksi Diblokir Browser.\nHarap matikan AdBlock atau gunakan Browser lain."
+          );
+          setLoading(false);
+        }
+      };
+
+      document.body.appendChild(script);
+    }
+
+    function setLoading(bool) {
+      state.isLoading = bool;
+      ui.loading.style.display = bool ? "block" : "none";
+      if (bool) {
+        ui.loginPanel.classList.add("moy-hidden");
+        if (!state.sessionId) ui.histPanel.classList.add("moy-hidden");
+        ui.loadingText.innerText = "Menghubungkan ke Server...";
+      } else {
+        checkView();
+      }
+    }
+
+    function checkView() {
+      if (state.sessionId) {
+        ui.loginPanel.classList.add("moy-hidden");
+        ui.histPanel.classList.remove("moy-hidden");
+        ui.displayToken.innerText = state.token;
+      } else {
+        ui.loginPanel.classList.remove("moy-hidden");
+        ui.histPanel.classList.add("moy-hidden");
+      }
+    }
+
+    // --- Core Functions ---
+
+    function login() {
+      const val = ui.tokenInput.value.trim().toUpperCase();
+      if (!val.startsWith("MO-") || val.length < 5) {
+        alert("Format Token salah. Harus diawali 'MO-'");
+        return;
+      }
+
+      setLoading(true);
+      fetchJsonp(
+        {
+          action: "login",
+          token: val,
+          userAgent: navigator.userAgent,
+        },
+        (res) => {
+          setLoading(false);
+          if (res.status === "success") {
+            // Simpan Token & Session baru
+            state.token = res.token;
+            state.sessionId = res.sessionId;
+            localStorage.setItem("moy_token", res.token);
+            localStorage.setItem("moy_session", res.sessionId);
+
+            loadHistory(1);
+          } else {
+            alert("Login Gagal: " + res.message);
+          }
+        }
+      );
+    }
+
+    function logout() {
+      if (confirm("Keluar dari perangkat ini?")) {
+        localStorage.removeItem("moy_token");
+        localStorage.removeItem("moy_session");
+        state.token = null;
+        state.sessionId = null;
+        checkView();
+      }
+    }
+
+    function loadHistory(page) {
+      state.page = page;
+      ui.list.style.opacity = "0.5";
+
+      fetchJsonp(
+        {
+          action: "get_history",
+          sessionId: state.sessionId,
+          page: page,
+          pageSize: 10,
+        },
+        (res) => {
+          ui.list.style.opacity = "1";
+          if (res.status === "success") {
+            renderList(res.data);
+            updatePagination(res.pagination);
+          } else {
+            if (res.message.includes("Session")) logout();
+          }
+        }
+      );
+    }
+
+    function renderList(items) {
+      ui.list.innerHTML = "";
+      if (!items || items.length === 0) {
+        document.getElementById("moyEmpty").classList.remove("moy-hidden");
+        return;
+      }
+      document.getElementById("moyEmpty").classList.add("moy-hidden");
+
+      items.forEach((item) => {
+        const date = new Date(item.time).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+        });
+        const li = document.createElement("li");
+        li.className = "moy-item";
+        li.innerHTML = `
+        <div class="moy-item-content">
+          <a href="${item.url}" target="_blank" class="moy-link">${item.title}</a>
+          <div class="moy-meta">
+            <span class="moy-badge">${item.chapter}</span>
+            <span>📅 ${date}</span>
+          </div>
+        </div>
+        <button class="moy-del-btn" onclick="MoyClient.deleteItem('${item.url}')" title="Hapus">✕</button>
+      `;
+        ui.list.appendChild(li);
+      });
+    }
+
+    function deleteItem(url) {
+      if (!confirm("Hapus dari riwayat?")) return;
+
+      ui.list.style.opacity = "0.5";
+      fetchJsonp(
+        {
+          action: "delete_history",
+          sessionId: state.sessionId,
+          targetUrl: url,
+        },
+        (res) => {
+          if (res.status === "success") {
+            loadHistory(state.page); // Reload halaman
+          } else {
+            alert("Gagal hapus: " + res.message);
+            ui.list.style.opacity = "1";
+          }
+        }
+      );
+    }
+
+    function updatePagination(pag) {
+      document.getElementById("moyPageInfo").innerText =
+        pag.page + " / " + pag.totalPages;
+      document.getElementById("moyPrevBtn").disabled = pag.page <= 1;
+      document.getElementById("moyNextBtn").disabled =
+        pag.page >= pag.totalPages;
+    }
+
+    // Init
+    if (state.sessionId) {
+      checkView();
+      loadHistory(1);
+    } else {
+      checkView();
+    }
+
+    // Public Methods
+    return {
+      login,
+      logout,
+      nextPage: () => loadHistory(state.page + 1),
+      prevPage: () => loadHistory(state.page - 1),
+      deleteItem,
+    };
+  })();
+</script>

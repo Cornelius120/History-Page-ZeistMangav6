@@ -1,0 +1,15 @@
+Sheet pertama (Sheet1) bernama "users" dan Sheet kedua (Sheet2) bernama "history"
+Tab  Sheet 1 "user":
+A1: token
+B1: sessionId
+C1: createdAt
+D1:  lastLogin
+E1: userAgent
+F1: status
+
+Tab Sheet 2 "history":
+A1: sessionId
+B1: postTitle
+C1: postUrl
+D1: chapterLabel
+E1: accessedAt

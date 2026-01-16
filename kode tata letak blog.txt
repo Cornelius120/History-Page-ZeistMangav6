@@ -1,0 +1,134 @@
+<script>
+(function() {
+    'use strict';
+
+    // 1. KONFIGURASI (GANTI DENGAN URL YANG SUDAH DIPERBAIKI DARI TAHAP 1)
+    const MOY_HISTORY_API = 'https://script.google.com/macros/s/ID_GAS_KAMU/exec';
+    
+    // 2. FUNGSI UTAMA
+    function initAutoLogger() {
+        // Cek URL apakah ini halaman postingan (.html)
+        // Kita longgarkan pengecekan agar tidak tertipu class body
+        if (!window.location.href.match(/\.html(\?|$)/)) {
+            console.log('MOY Logger: Bukan URL postingan (.html), skip.');
+            return;
+        }
+
+        let postTitle = '';
+        let postLabels = [];
+        let postUrl = window.location.href.split('?')[0]; // Bersihkan parameter URL
+
+        // --- METODE 1: Blogger Data Tags (Prioritas) ---
+        if (window._widgetData && window._widgetData['blogger.widgets.Blog'] && window._widgetData['blogger.widgets.Blog'].first.posts) {
+            const firstPost = window._widgetData['blogger.widgets.Blog'].first.posts[0];
+            if (firstPost) {
+                postTitle = firstPost.title;
+                postLabels = firstPost.labels || [];
+                console.log('MOY Logger: Data source = WidgetData');
+            }
+        }
+
+        // --- METODE 2: Meta Keywords (Sangat Akurat untuk Blogger) ---
+        // Jika Metode 1 gagal/kosong, ambil dari <meta name="keywords">
+        if (postLabels.length === 0) {
+            const metaKeywords = document.querySelector('meta[name="keywords"]');
+            if (metaKeywords && metaKeywords.content) {
+                // Blogger memisahkan label dengan koma
+                postLabels = metaKeywords.content.split(',').map(s => s.trim());
+                console.log('MOY Logger: Data source = Meta Keywords');
+            }
+        }
+
+        // --- METODE 3: Scrape DOM (Fallback Terakhir) ---
+        if (!postTitle) {
+            const titleElem = document.querySelector('h1.entry-title, .post-title, h1.post-title, article h1');
+            if (titleElem) postTitle = titleElem.textContent.trim();
+            else postTitle = document.title.split(':')[0].trim(); // Ambil dari Title Tab Browser
+        }
+
+        // 3. LOGIKA CEK CHAPTER
+        // Kita cari kata "Chapter", "Ch.", "Episode", atau "Vol"
+        // Kita juga cek JUDUL POSTINGAN, siapa tau label lupa dipasang tapi judul ada "Chapter"
+        const isChapterLabel = postLabels.some(label => 
+            /chapter|ch\.|episode|vol\./i.test(label)
+        );
+        
+        const isChapterTitle = /chapter|ch\.|episode|vol\./i.test(postTitle);
+
+        if (!isChapterLabel && !isChapterTitle) {
+            console.log('MOY Logger: Tidak terdeteksi sebagai Chapter (Label/Judul tidak cocok). Labels:', postLabels);
+            return;
+        }
+
+        console.log('MOY Logger: Postingan Chapter Terdeteksi!', { title: postTitle, labels: postLabels });
+
+        // 4. Ambil Session & Kirim
+        const userSessionId = localStorage.getItem('mo_user_sessionId');
+        
+        if (!userSessionId) {
+            // Cek apakah user punya Token tapi belum punya Session (misal habis clear cache)
+            const userToken = localStorage.getItem('mo_user_token');
+            if (userToken) {
+                // Auto-login silent jika token ada (opsional, logic login ada di halaman history)
+                console.log('MOY Logger: User punya token tapi tidak ada session.');
+            } else {
+                console.log('MOY Logger: User Guest (belum login).');
+            }
+            return;
+        }
+
+        // Cari label spesifik untuk dikirim
+        const chapterLabel = postLabels.find(l => /chapter|ch\.|episode/i.test(l)) || postLabels[0] || 'Chapter';
+
+        logViewToAPI(userSessionId, postTitle, postUrl, chapterLabel);
+    }
+
+    // 6. FUNGSI KIRIM (Gunakan Image Beacon agar tidak kena CORS Block di Gadget)
+    // 6. FUNGSI KIRIM (Gunakan Image Beacon agar tidak kena CORS Block di Gadget)
+// 6. FUNGSI KIRIM (Gunakan Image Pixel - GET Request Murni)
+        // 6. FUNGSI KIRIM (FIXED: GLOBAL SCOPE PIXEL)
+    // 6. FUNGSI KIRIM (ULTIMATE VERSION: Fetch No-Cors + Cache Buster)
+    function logViewToAPI(sessionId, title, url, label) {
+        // Tambahkan timestamp unik agar request tidak dianggap duplikat oleh browser
+        const uniqueTime = new Date().getTime();
+        
+        const params = new URLSearchParams({
+            'action': 'log_view',
+            'sessionId': sessionId,
+            'postTitle': title,
+            'postUrl': url,
+            'chapterLabel': label,
+            '_z': uniqueTime // Parameter sampah untuk memaksa request baru
+        });
+
+        const apiUrl = `${MOY_HISTORY_API}?${params.toString()}`;
+
+        console.log('MOY Logger: Mengirim data...', { title, label });
+
+        // Gunakan Fetch dengan mode 'no-cors'
+        // Ini akan mengirim request ke Google secara diam-diam.
+        // Kita tidak bisa baca responnya (opaque), tapi server PASTI menerimanya.
+        fetch(apiUrl, {
+            method: 'GET',
+            mode: 'no-cors', // KUNCI: Agar tidak diblokir browser
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            }
+        })
+        .then(() => {
+            console.log('MOY Logger: ✅ Data TERKIRIM (Mode No-Cors)');
+        })
+        .catch(err => {
+            console.error('MOY Logger: ❌ Gagal kirim', err);
+        });
+    }
+
+    // 7. EKSEKUSI
+    if (document.readyState === 'complete') {
+        initAutoLogger();
+    } else {
+        window.addEventListener('load', initAutoLogger);
+    }
+
+})();
+</script>

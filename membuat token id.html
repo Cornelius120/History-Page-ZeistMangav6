@@ -1,0 +1,90 @@
+<!-- 
+  Kode ini diletakkan di: Project_MangaOyonde/Frontend/Admin_Dashboard.html
+  FUNGSI: Dashboard Admin Versi "Direct Link" (Anti-Blokir Chrome)
+-->
+
+<div
+  style="
+    font-family: 'Segoe UI', sans-serif;
+    background: #1a1a2e;
+    padding: 40px;
+    border-radius: 12px;
+    color: #fff;
+    max-width: 500px;
+    margin: 0 auto;
+    text-align: center;
+  "
+>
+  <h2 style="color: #e94560">🔐 Miyamura Admin Center</h2>
+  <p style="color: #a0a0a0">Generator Token (Mode Aman)</p>
+
+  <div
+    style="
+      background: #16213e;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+    "
+  >
+    <p style="font-size: 0.9rem; margin-bottom: 10px; color: #ccc">
+      Masukkan Password Admin:
+    </p>
+    <input
+      type="password"
+      id="adm-pass"
+      placeholder="Miyamura123"
+      style="
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+        border: 1px solid #0f3460;
+        background: #0f3460;
+        color: #fff;
+        box-sizing: border-box;
+        text-align: center;
+      "
+    />
+
+    <button
+      onclick="AdminMoy.generateSafe()"
+      style="
+        width: 100%;
+        padding: 12px;
+        background: #e94560;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+      "
+    >
+      BUAT TOKEN (TAB BARU)
+    </button>
+  </div>
+
+  <p style="font-size: 0.8rem; color: #666; margin-top: 15px">
+    <em
+      >Catatan: Tombol ini akan membuka tab baru berisi data JSON. Salin bagian
+      <strong>"token": "MO-XXXX"</strong> dari sana.</em
+    >
+  </p>
+</div>
+
+<script>
+  const AdminMoy = {
+    // GANTI URL GAS TERBARU DI SINI
+    apiUrl: "https://script.google.com/macros/s/ID_GAS_KAMU/exec",
+
+    generateSafe: function () {
+      const pass = document.getElementById("adm-pass").value;
+      if (!pass) return alert("Password admin wajib diisi!");
+
+      // Langsung buka URL di tab baru (Browser tidak akan memblokir ini)
+      const url = `${
+        this.apiUrl
+      }?action=generate_token&password=${encodeURIComponent(pass)}`;
+      window.open(url, "_blank");
+    },
+  };
+</script>
